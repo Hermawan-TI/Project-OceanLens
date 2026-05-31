@@ -43,3 +43,115 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# =========================
+# FIREBASE
+# =========================
+
+# Android Firebase config
+android/app/google-services.json
+
+# iOS Firebase config
+ios/Runner/GoogleService-Info.plist
+
+# FlutterFire generated (opsional)
+firebase_options.dart
+
+# Firebase CLI
+.firebase/
+.firebaserc
+
+# Firebase Admin SDK
+firebase-adminsdk*.json
+service-account*.json
+serviceAccountKey.json
+
+# =========================
+# ENVIRONMENT VARIABLES
+# =========================
+
+.env
+.env.*
+!.env.example
+
+# =========================
+# ANDROID SECRETS
+# =========================
+
+# Signing keys
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+
+# Android signing config
+android/key.properties
+key.properties
+
+# Local SDK paths
+android/local.properties
+
+# =========================
+# IOS SECRETS
+# =========================
+
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/App.framework
+ios/Flutter/ephemeral/
+
+# CocoaPods user files
+ios/Podfile.lock
+
+# =========================
+# FLUTTER GENERATED
+# =========================
+
+.flutter-plugins
+.flutter-plugins-dependencies
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+build/
+
+# =========================
+# IDE
+# =========================
+
+.vscode/
+.idea/
+*.iml
+
+# =========================
+# LOGS
+# =========================
+
+*.log
+crashlytics-build.properties
+
+# =========================
+# GOOGLE CLOUD
+# =========================
+
+gcp-credentials.json
+google-cloud-key.json
+credentials.json
+
+# =========================
+# FASTLANE
+# =========================
+
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+
+# =========================
+# OS FILES
+# =========================
+
+.DS_Store
+Thumbs.db
