@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
+import 'privacy_screen.dart';
+import 'terms_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -295,14 +297,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _settingItem(String label, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: const TextStyle(fontSize: 14)),
-          Icon(icon, size: 20, color: AppColors.darkGrey),
-        ],
+    return InkWell(
+      onTap: () {
+        if (label == 'Kebijakan Privasi') {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacyScreen()));
+        } else if (label == 'Syarat Ketentuan') {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const TermsScreen()));
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: const TextStyle(fontSize: 14)),
+            Icon(icon, size: 20, color: AppColors.darkGrey),
+          ],
+        ),
       ),
     );
   }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'register_screen.dart';
+import 'terms_screen.dart';
+import 'privacy_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -218,9 +220,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('SYARAT LAYANAN', style: TextStyle(fontSize: 10, color: AppColors.grey, letterSpacing: 1)),
+                      GestureDetector(
+                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TermsScreen())),
+                        child: Text('SYARAT LAYANAN', style: TextStyle(fontSize: 10, color: AppColors.grey, letterSpacing: 1)),
+                      ),
                       const SizedBox(width: 16),
-                      Text('KEBIJAKAN PRIVASI', style: TextStyle(fontSize: 10, color: AppColors.grey, letterSpacing: 1)),
+                      GestureDetector(
+                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacyScreen())),
+                        child: Text('KEBIJAKAN PRIVASI', style: TextStyle(fontSize: 10, color: AppColors.grey, letterSpacing: 1)),
+                      ),
                     ],
                   ),
                 ],

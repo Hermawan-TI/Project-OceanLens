@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
+import 'terms_screen.dart';
+import 'privacy_screen.dart';
 
-class RegisterScreen extends StatelessWidget {
+class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
+
+  @override
+  State<RegisterScreen> createState() => _RegisterScreenState();
+}
+
+class _RegisterScreenState extends State<RegisterScreen> {
+  bool _agreed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -117,30 +126,33 @@ class RegisterScreen extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Checkbox(value: false, onChanged: (_) {}),
+                      Checkbox(
+                        value: _agreed,
+                        onChanged: (v) => setState(() => _agreed = v ?? false),
+                      ),
                       Expanded(
-                        child: RichText(
-                          text: const TextSpan(
-                            text: 'Saya menyetujui ',
-                            style: TextStyle(color: AppColors.darkGrey, fontSize: 12),
-                            children: [
-                              TextSpan(
-                                text: 'Ketentuan Layanan',
-                                style: TextStyle(
-                                  decoration: TextDecoration.underline,
-                                  fontWeight: FontWeight.bold,
+                        child: GestureDetector(
+                          child: RichText(
+                            text: TextSpan(
+                              text: 'Saya menyetujui ',
+                              style: const TextStyle(color: AppColors.darkGrey, fontSize: 12),
+                              children: [
+                                WidgetSpan(
+                                  child: GestureDetector(
+                                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TermsScreen())),
+                                    child: const Text('Ketentuan Layanan', style: TextStyle(fontSize: 12, decoration: TextDecoration.underline, fontWeight: FontWeight.bold)),
+                                  ),
                                 ),
-                              ),
-                              TextSpan(text: ' dan '),
-                              TextSpan(
-                                text: 'Kebijakan Privasi',
-                                style: TextStyle(
-                                  decoration: TextDecoration.underline,
-                                  fontWeight: FontWeight.bold,
+                                const TextSpan(text: ' dan '),
+                                WidgetSpan(
+                                  child: GestureDetector(
+                                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacyScreen())),
+                                    child: const Text('Kebijakan Privasi', style: TextStyle(fontSize: 12, decoration: TextDecoration.underline, fontWeight: FontWeight.bold)),
+                                  ),
                                 ),
-                              ),
-                              TextSpan(text: ' OceanLens.'),
-                            ],
+                                const TextSpan(text: ' OceanLens.'),
+                              ],
+                            ),
                           ),
                         ),
                       ),
