@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
+import '../services/auth_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -13,6 +14,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _showSettings = false;
   bool _darkMode = true;
   bool _breakingNews = true;
+  String _userName = 'Memuat...';
+  String _userEmail = 'memuat...';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserProfile();
+  }
+
+  Future<void> _loadUserProfile() async {
+    try {
+      final doc = await AuthService.getUserData();
+      if (doc != null && doc.exists) {
+        final data = doc.data();
+        if (data != null) {
+          if (mounted) {
+            setState(() {
+              _userName = data['name'] ?? 'Tidak ada nama';
+              _userEmail = data['email'] ?? 'Tidak ada email';
+            });
+          }
+          return;
+        }
+      }
+    } catch (e) {
+      debugPrint('Error loading user profile: $e');
+    }
+
+    final currentUser = AuthService.currentUser;
+    if (mounted) {
+      setState(() {
+        _userName = currentUser?.displayName ?? 'Nama User';
+        _userEmail = currentUser?.email ?? 'namauser@gmail.com';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,13 +142,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Nama User', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                child: Text(_userName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
-                child: Text('namauser@gmail.com', style: TextStyle(color: AppColors.grey, fontSize: 13)),
+                child: Text(_userEmail, style: const TextStyle(color: AppColors.grey, fontSize: 13)),
               ),
               const SizedBox(height: 12),
               Row(
@@ -139,14 +176,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: ['Politik', 'Ekonomi', 'Sains', 'Politik', 'Ekonomi'].map((t) =>
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.lightGrey),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(t, style: const TextStyle(fontSize: 12)),
-                  )
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.lightGrey),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(t, style: const TextStyle(fontSize: 12)),
+                    )
                 ).toList()
                   ..add(Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -268,7 +305,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const Divider(height: 1),
               _settingItem('Syarat Ketentuan', Icons.description),
               const Divider(height: 1),
-              _settingItem('Keluar', Icons.logout),
+              _settingItem('Keluar', Icons.logout, onTap: () async {
+                await AuthService.logout();
+                if (!mounted) return;
+                Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+              }),
             ],
           ),
         ),
@@ -294,15 +335,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _settingItem(String label, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: const TextStyle(fontSize: 14)),
-          Icon(icon, size: 20, color: AppColors.darkGrey),
-        ],
+  Widget _settingItem(String label, IconData icon, {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: const TextStyle(fontSize: 14)),
+            Icon(icon, size: 20, color: AppColors.darkGrey),
+          ],
+        ),
       ),
     );
   }

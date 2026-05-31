@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:project_oceanlens/screens/login_screen.dart';
+import 'package:project_oceanlens/services/auth_service.dart';
 import '../theme/app_theme.dart';
 import 'home_screen.dart';
 import 'news_feed_screen.dart';
@@ -33,7 +35,27 @@ class _MainShellState extends State<MainShell> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
-        onTap: (i) => setState(() => _currentIndex = i),
+        onTap: (i) {
+          // profile
+          if (i == 4){
+            if (!AuthService.isLoggedIn){
+              Navigator.push(
+                context,
+
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const LoginScreen(),
+                ),
+              );
+
+              return;
+            }
+          }
+
+          setState(() {
+            _currentIndex = i;
+          });
+        },
         backgroundColor: AppColors.white,
         selectedItemColor: AppColors.primary,
         unselectedItemColor: AppColors.grey,

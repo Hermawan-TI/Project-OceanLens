@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "741910436619",
+    "project_id": "oceanlens-project-kita",
+    "storage_bucket": "oceanlens-project-kita.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:741910436619:android:c55c823b3790900acca00e",
+        "android_client_info": {
+          "package_name": "com.example.prpject_oceanlens"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTIliGSug7wBW21SRMwxciwNk2QktXhLM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

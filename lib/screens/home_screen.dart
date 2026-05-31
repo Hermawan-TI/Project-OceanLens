@@ -1,9 +1,27 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
+import '../services/service.dart';
+import '../screens/article_detail_from_homepage.dart';
+import '../models/news.dart';
+import '../screens/search_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future<Map<String, dynamic>> headlineFuture;
+
+  @override
+  void initState() {
+    super.initState();
+
+    headlineFuture = ApiService.getData_homepage();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,15 +36,20 @@ class HomeScreen extends StatelessWidget {
             margin: const EdgeInsets.only(right: 8),
             decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
             child: IconButton(
-              icon: const Icon(Icons.search, color: AppColors.black, size: 20),
-              onPressed: () {},
+              icon: Icon(Icons.search, color: AppColors.black, size: 20),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SearchScreen()),
+                );
+              },
             ),
           ),
           Container(
             margin: const EdgeInsets.only(right: 12),
             decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
             child: IconButton(
-              icon: const Icon(Icons.notifications_outlined, color: AppColors.black, size: 20),
+              icon: Icon(Icons.notifications_outlined, color: AppColors.black, size: 20),
               onPressed: () {},
             ),
           ),
@@ -91,191 +114,373 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            // Featured article
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Stack(
-                    children: [
-                      const CheckeredImage(height: 160, borderRadius: 16),
-                      Positioned(
-                        top: 10,
-                        right: 10,
-                        child: Row(
+            // Featured article atau headline article
+            FutureBuilder<Map<String, dynamic>>(
+              future: headlineFuture,
+
+              builder: (context, snapshot) {
+
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const SizedBox(
+                    width: double.infinity,
+                    child: Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+                }
+
+                if (!snapshot.hasData) {
+                  return const SizedBox();
+                }
+
+                final data = snapshot.data!;
+                final data_newsHeadline = data['data_headline'];
+                //final data_PopularNews = data['data_popular_news'];
+                final List<News> data_PopularNews =
+                (data['data_popular_news'] as List)
+                    .map((e) => News.fromJson(e))
+                    .toList();
+                final data_latestNews_tribun = data['data_latestNews_tribun'];
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Berita utama
+                    InkWell(
+                      onTap: () {
+                        //print("CLICK HEADLINE");
+                        //print(data_newsHeadline);
+
+                        final news = News(
+                          title: data_newsHeadline['title'],
+                          source: data_newsHeadline['source'],
+                          link: data_newsHeadline['link'] ?? '',
+                          url: data_newsHeadline['link'] ?? '',
+                          pubDate: data_newsHeadline['pubDate'],
+                          image: data_newsHeadline['image'],
+                          content: [],
+                        );
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ArticleDetailScreenHomePage(news: news),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TagChip(label: 'Politik', bgColor: const Color(0xFFD4A017), textColor: AppColors.white),
-                            const SizedBox(width: 4),
-                            TagChip(label: 'Positif', bgColor: const Color(0xFF8B7355), textColor: AppColors.white),
+                            Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: const BorderRadius.vertical(
+                                    top: Radius.circular(16),
+                                  ),
+                                  child: Image.network(
+                                    data_newsHeadline['image'],
+                                    height: 160,
+                                    width: double.infinity,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 10,
+                                  right: 10,
+                                  child: Row(
+                                    children: [
+                                      TagChip(
+                                        label: 'Headline',
+                                        bgColor: const Color(0xFFD4A017),
+                                        textColor: AppColors.white,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      TagChip(
+                                        label: 'Detik',
+                                        bgColor: const Color(0xFF8B7355),
+                                        textColor: AppColors.white,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    data_newsHeadline['title'],
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 10,
+                                        backgroundColor: AppColors.primary,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Detik',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.grey,
+                                        ),
+                                      ),
+                                      Text(
+                                        ' · ${data_newsHeadline['pubDate']}',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.grey,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Icon(
+                                        Icons.bookmark_border,
+                                        size: 20,
+                                        color: AppColors.grey,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Berita Populer
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Pemerintah Luncurkan\nProgram Ketahanan Pangan Nasional 2026',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                          'Berita Terpopuler',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            CircleAvatar(radius: 10, backgroundColor: AppColors.primary),
-                            const SizedBox(width: 6),
-                            Text('Kompas', style: TextStyle(fontSize: 12, color: AppColors.grey)),
-                            Text(' · 2 menit lalu', style: TextStyle(fontSize: 12, color: AppColors.grey)),
-                            const Spacer(),
-                            Icon(Icons.bookmark_border, size: 20, color: AppColors.grey),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(3, (i) => Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: i == 0 ? 16 : 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: i == 0 ? AppColors.black : AppColors.lightGrey,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          )),
+                        GestureDetector(
+                          onTap: () {},
+                          child: Row(
+                            children: [
+                              Text(
+                                'Semua',
+                                style: TextStyle(
+                                  color: AppColors.grey,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward,
+                                size: 14,
+                                color: AppColors.grey,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
+
+                    const SizedBox(height: 10),
+
+                    // data berita populer
+                    SizedBox(
+                      height: 170,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: data_PopularNews.length,
+                        itemBuilder: (context, index) {
+                          final news = data_PopularNews[index];
+
+                          return _popularNewsCard(news);
+                        },
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Berita terbaru
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Terbaru', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: AppColors.lightGrey),
+                          ),
+                          child: const Text('Filter', style: TextStyle(fontSize: 12)),
+                        ),
+                      ],
+                    ),
+
+                    // data berita terbaru
+                    const SizedBox(height: 10),
+                    _newsItem('Tribun', data_latestNews_tribun[0]['pubDate'], data_latestNews_tribun[0]['title'], data_latestNews_tribun[0]['image'], data_latestNews_tribun[0]['link'], 'Negatif 95%', AppColors.negative),
+                    const SizedBox(height: 8),
+                    _newsItem('Tribun', data_latestNews_tribun[1]['pubDate'], data_latestNews_tribun[1]['title'], data_latestNews_tribun[1]['image'], data_latestNews_tribun[1]['link'], 'Positif 85%', AppColors.positive),
+                    const SizedBox(height: 8),
+                    _newsItem('Tribun', data_latestNews_tribun[2]['pubDate'], data_latestNews_tribun[2]['title'], data_latestNews_tribun[2]['image'], data_latestNews_tribun[2]['link'], 'Positif 95%', AppColors.positive),
+                    const SizedBox(height: 8),
+                    _newsItem('Tribun', data_latestNews_tribun[3]['pubDate'], data_latestNews_tribun[3]['title'], data_latestNews_tribun[3]['image'], data_latestNews_tribun[3]['link'], 'Positif 95%', AppColors.positive),
+                  ],
+                );
+
+              },
             ),
-            const SizedBox(height: 16),
-            // Topik Terhangat
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Topik Terhangat', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                GestureDetector(
-                  onTap: () {},
-                  child: Row(
-                    children: [
-                      Text('Semua', style: TextStyle(color: AppColors.grey, fontSize: 13)),
-                      Icon(Icons.arrow_forward, size: 14, color: AppColors.grey),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 100,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  _topicCard('Ketahanan Pangan', '40 Artikel', Icons.local_fire_department, Colors.red),
-                  _topicCard('Politik', '100 Artikel', Icons.local_fire_department, Colors.red),
-                  _topicCard('Ekonomi', '40 Artikel', Icons.local_fire_department, Colors.red),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Terbaru
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Terbaru', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.lightGrey),
-                  ),
-                  child: const Text('Filter', style: TextStyle(fontSize: 12)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            _newsItem('CNN', '3 Jam lalu', 'Startup Teknologi Lokal Berhasil Raih Pendanaan', 'Negatif 95%', AppColors.negative),
-            const SizedBox(height: 8),
-            _newsItem('Detik', '3 Jam lalu', 'Timnas Indonesia Lolos ke Semifinal Piala Asia U-23', 'Positif 85%', AppColors.positive),
-            const SizedBox(height: 8),
-            _newsItem('Bola.net', '3 Jam lalu', 'Banjir Bandang Terjang Tiga Kabupaten di SulaTeng', 'Positif 95%', AppColors.positive),
           ],
         ),
       ),
     );
   }
 
-  Widget _topicCard(String title, String count, IconData icon, Color iconColor) {
-    return Container(
-      width: 110,
-      margin: const EdgeInsets.only(right: 10),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: iconColor, size: 20),
-          const Spacer(),
-          CheckeredImage(height: 30, borderRadius: 4),
-          const SizedBox(height: 4),
-          Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-          Text(count, style: TextStyle(fontSize: 10, color: AppColors.grey)),
-        ],
+  Widget _popularNewsCard(News news) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ArticleDetailScreenHomePage(
+              news: news,
+            ),
+          ),
+        );
+      },
+      child: Container(
+        width: 140,
+        margin: const EdgeInsets.only(right: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 4,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
+              child: Image.network(
+                news.image,
+                height: 90,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text(
+                news.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
-
-  Widget _newsItem(String source, String time, String title, String sentiment, Color sentimentColor) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const CheckeredImage(width: 70, height: 70, borderRadius: 8),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(radius: 8, backgroundColor: AppColors.primary),
-                    const SizedBox(width: 4),
-                    Text(source, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
-                    Text(' · $time', style: TextStyle(fontSize: 11, color: AppColors.grey)),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: sentimentColor.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(sentiment, style: TextStyle(fontSize: 11, color: sentimentColor, fontWeight: FontWeight.w600)),
-                ),
-              ],
+  Widget _newsItem(
+      String source,
+      String time,
+      String title,
+      String image,
+      String link,
+      String sentiment,
+      Color sentimentColor) {
+    return InkWell(
+      onTap: () {
+        // Build a News object from the provided parameters.
+        final news = News(
+          title: title,
+          source: source,
+          link: link,
+          url: link,
+          pubDate: time,
+          image: image,
+          content: [],
+        );
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => ArticleDetailScreenHomePage(news: news)),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                image,
+                width: 70,
+                height: 70,
+                fit: BoxFit.cover,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(radius: 8, backgroundColor: AppColors.primary),
+                      const SizedBox(width: 4),
+                      Text(source, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                      Text(' · $time', style: TextStyle(fontSize: 11, color: AppColors.grey)),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: sentimentColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(sentiment, style: TextStyle(fontSize: 11, color: sentimentColor, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
+

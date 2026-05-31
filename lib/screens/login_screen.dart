@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'register_screen.dart';
+import '../services/auth_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -13,6 +15,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +43,22 @@ class _LoginScreenState extends State<LoginScreen> {
                         bottomLeft: Radius.circular(24),
                         bottomRight: Radius.circular(24),
                       ),
-                      child: CustomPaint(painter: CheckeredPainter()),
+
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+
+                          Image.network(
+                            "https://i.pinimg.com/originals/ea/29/0e/ea290ea543c00ff9f670a9a2470bc37c.jpg",
+                            fit: BoxFit.cover,
+                          ),
+
+                          // overlay gelap
+                          Container(
+                            color: Colors.black.withOpacity(0.45),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   Padding(
@@ -145,8 +163,58 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pushReplacementNamed(context, '/home');
+                      onPressed: () async {
+
+                        try {
+
+                          setState(() {
+                            _isLoading = true;
+                          });
+
+                          await AuthService.login(
+                            email: _emailCtrl.text.trim(),
+                            password: _passCtrl.text.trim(),
+                          );
+
+                          if (!context.mounted) return;
+
+                          Navigator.pushReplacementNamed(
+                            context,
+                            '/home',
+                          );
+
+                        } on FirebaseAuthException catch (e) {
+
+                          String message =
+                              "Terjadi kesalahan";
+
+                          if (e.code == 'user-not-found') {
+                            message = "Email tidak ditemukan";
+                          }
+
+                          else if (e.code ==
+                              'wrong-password') {
+
+                            message = "Password salah";
+                          }
+
+                          else if (e.code ==
+                              'invalid-email') {
+
+                            message = "Format email tidak valid";
+                          }
+
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(
+                            SnackBar(content: Text(message)),
+                          );
+
+                        } finally {
+
+                          setState(() {
+                            _isLoading = false;
+                          });
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
@@ -157,9 +225,24 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         elevation: 0,
                       ),
-                      child: const Text(
+                      child: _isLoading
+
+                          ? const SizedBox(
+                        width: 20,
+                        height: 20,
+
+                        child:
+                        CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      )
+
+                          : const Text(
                         'MASUK SEKARANG →',
-                        style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1,
+                        ),
                       ),
                     ),
                   ),
