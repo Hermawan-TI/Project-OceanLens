@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
@@ -11,6 +12,36 @@ class TopicScreen extends StatefulWidget {
 
 class _TopicScreenState extends State<TopicScreen> {
   final Set<int> _expanded = {0};
+  late DateTime _now;
+  late Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _now = DateTime.now();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  String get _formattedDate {
+    const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    return '${days[_now.weekday - 1]}, ${_now.day} ${months[_now.month - 1]}';
+  }
+
+  String get _formattedTime {
+    final h = _now.hour.toString().padLeft(2, '0');
+    final m = _now.minute.toString().padLeft(2, '0');
+    final s = _now.second.toString().padLeft(2, '0');
+    return '$h:$m:$s';
+  }
 
   final List<Map<String, dynamic>> _topics = [
     {
@@ -39,9 +70,9 @@ class _TopicScreenState extends State<TopicScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bgColor,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: context.appBarColor,
         elevation: 0,
         title: const OceanLensLogo(),
         actions: [IconButton(icon: const Icon(Icons.menu), onPressed: () {})],
@@ -57,21 +88,21 @@ class _TopicScreenState extends State<TopicScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Kluster Topik', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                    Text('Dikelompokkan Otomatis Oleh AI', style: TextStyle(color: AppColors.grey, fontSize: 12)),
+                    Text('Kluster Topik', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: context.textColor)),
+                    const Text('Dikelompokkan Otomatis Oleh AI', style: TextStyle(color: AppColors.grey, fontSize: 12)),
                   ],
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('Today, 21 April', style: TextStyle(color: AppColors.grey, fontSize: 11)),
+                    Text(_formattedDate, style: TextStyle(color: AppColors.grey, fontSize: 11)),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: AppColors.primary,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Text('16:40:00', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      child: Text(_formattedTime, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                     ),
                   ],
                 ),
@@ -99,21 +130,18 @@ class _TopicScreenState extends State<TopicScreen> {
 
   Widget _statCard(IconData icon, String value, String label, {Color iconColor = AppColors.darkGrey}) {
     return Expanded(
-      child: Container(
+      child: Builder(builder: (context) => Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        decoration: BoxDecoration(color: context.cardColor, borderRadius: BorderRadius.circular(12)),
         child: Column(
           children: [
             Icon(icon, color: iconColor, size: 22),
             const SizedBox(height: 4),
-            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Text(label, style: TextStyle(fontSize: 10, color: AppColors.grey)),
+            Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: context.textColor)),
+            Text(label, style: const TextStyle(fontSize: 10, color: AppColors.grey)),
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -121,12 +149,9 @@ class _TopicScreenState extends State<TopicScreen> {
     final topic = _topics[index];
     final isExpanded = _expanded.contains(index);
 
-    return Container(
+    return Builder(builder: (context) => Container(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: BoxDecoration(color: context.cardColor, borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -134,15 +159,14 @@ class _TopicScreenState extends State<TopicScreen> {
             children: [
               const CheckeredImage(height: 100, borderRadius: 16),
               Positioned(
-                top: 10,
-                left: 10,
+                top: 10, left: 10,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.white.withOpacity(0.9),
+                    color: context.cardColor.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text('HOT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                  child: Text('HOT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: context.textColor)),
                 ),
               ),
             ],
@@ -158,11 +182,9 @@ class _TopicScreenState extends State<TopicScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(topic['title'], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                        Text(
-                          '${topic['articles']} · ${topic['media']}',
-                          style: TextStyle(color: AppColors.grey, fontSize: 12),
-                        ),
+                        Text(topic['title'], style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: context.textColor)),
+                        Text('${topic['articles']} · ${topic['media']}',
+                            style: const TextStyle(color: AppColors.grey, fontSize: 12)),
                       ],
                     ),
                     GestureDetector(
@@ -173,13 +195,11 @@ class _TopicScreenState extends State<TopicScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.lightGrey),
+                          border: Border.all(color: context.borderColor),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                          size: 18,
-                        ),
+                        child: Icon(isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                            size: 18, color: context.textColor),
                       ),
                     ),
                   ],
@@ -190,40 +210,36 @@ class _TopicScreenState extends State<TopicScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.lightBlue,
+                      color: context.isDark ? AppColorsDark.surfaceVariant : AppColors.lightBlue,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('KATA KUNCI', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                        Text('KATA KUNCI',
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: context.textColor)),
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 8,
                           children: (topic['keywords'] as List<String>)
-                              .map((k) => Text(k, style: const TextStyle(fontSize: 13)))
+                              .map((k) => Text(k, style: TextStyle(fontSize: 13, color: context.textColor)))
                               .toList(),
                         ),
                         const SizedBox(height: 10),
-                        const Text('SUMBER MEDIA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                        Text('SUMBER MEDIA',
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: context.textColor)),
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 6,
                           children: [
                             ...(topic['sources'] as List<String>).map((s) => Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
+                              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(20)),
                               child: Text(s, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                             )),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
+                              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(20)),
                               child: const Text('+', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                             ),
                           ],
@@ -236,9 +252,9 @@ class _TopicScreenState extends State<TopicScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Positif 50%', style: TextStyle(fontSize: 11, color: AppColors.grey)),
-                    Text('Netral 25%', style: TextStyle(fontSize: 11, color: AppColors.grey)),
-                    Text('Negatif 15%', style: TextStyle(fontSize: 11, color: AppColors.grey)),
+                    const Text('Positif 50%', style: TextStyle(fontSize: 11, color: AppColors.grey)),
+                    const Text('Netral 25%', style: TextStyle(fontSize: 11, color: AppColors.grey)),
+                    const Text('Negatif 15%', style: TextStyle(fontSize: 11, color: AppColors.grey)),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -248,6 +264,6 @@ class _TopicScreenState extends State<TopicScreen> {
           ),
         ],
       ),
-    );
+    ));
   }
 }

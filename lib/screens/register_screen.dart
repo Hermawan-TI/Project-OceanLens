@@ -46,56 +46,65 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(width: 32, height: 3, color: AppColors.white),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'REGISTER',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.white,
-                            letterSpacing: 2,
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(28),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.arrow_back, color: AppColors.white),
+                            onPressed: () => Navigator.pop(context),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
                           ),
-                        ),
-                        RichText(
-                          text: const TextSpan(
-                            children: [
-                              TextSpan(
-                                text: 'Ocean',
-                                style: TextStyle(
-                                  color: AppColors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 28,
+                          const SizedBox(height: 8),
+                          Container(width: 32, height: 3, color: AppColors.white),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'REGISTER',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.white,
+                              letterSpacing: 2,
+                            ),
+                          ),
+                          RichText(
+                            text: const TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'Ocean',
+                                  style: TextStyle(
+                                    color: AppColors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 28,
+                                  ),
                                 ),
-                              ),
-                              TextSpan(
-                                text: 'Lens',
-                                style: TextStyle(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 28,
+                                TextSpan(
+                                  text: 'Lens',
+                                  style: TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 28,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Container(width: 32, height: 3, color: AppColors.white),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'BUAT AKUN UNTUK AKSES PENUH EDITORIAL KAMI.',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: AppColors.white,
-                            letterSpacing: 1,
+                          Container(width: 32, height: 3, color: AppColors.white),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'BUAT AKUN UNTUK AKSES PENUH EDITORIAL KAMI.',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: AppColors.white,
+                              letterSpacing: 1,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],

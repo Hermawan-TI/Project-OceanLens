@@ -4,6 +4,7 @@ import '../widgets/common_widgets.dart';
 import 'register_screen.dart';
 import 'terms_screen.dart';
 import 'privacy_screen.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -45,32 +46,34 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: CustomPaint(painter: CheckeredPainter()),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        const Text(
-                          'Welcome to',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.black,
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(28),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          const Text(
+                            'Welcome to',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.black,
+                            ),
                           ),
-                        ),
-                        const OceanLensLogo(fontSize: 32),
-                        const SizedBox(height: 8),
-                        Text(
-                          'PLATFORM BERITA MASA DEPAN',
-                          style: TextStyle(
-                            fontSize: 11,
-                            letterSpacing: 1.5,
-                            color: AppColors.grey,
-                            fontWeight: FontWeight.w500,
+                          const OceanLensLogo(fontSize: 32),
+                          const SizedBox(height: 8),
+                          Text(
+                            'PLATFORM BERITA MASA DEPAN',
+                            style: TextStyle(
+                              fontSize: 11,
+                              letterSpacing: 1.5,
+                              color: AppColors.grey,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -133,13 +136,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: Text(
-                      'LUPA SANDI',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.grey,
-                        letterSpacing: 1,
+                    child: GestureDetector(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())),
+                      child: const Text(
+                        'LUPA SANDI',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.grey,
+                          letterSpacing: 1,
+                        ),
                       ),
                     ),
                   ),

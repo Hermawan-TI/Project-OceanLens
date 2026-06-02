@@ -16,9 +16,9 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bgColor,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: context.appBarColor,
         elevation: 0,
         title: const OceanLensLogo(),
         actions: [IconButton(icon: const Icon(Icons.menu), onPressed: () {})],
@@ -28,67 +28,51 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Analisis Framing', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-            Text('Pemrosesan Bahasa alami real-time', style: TextStyle(color: AppColors.grey, fontSize: 13)),
+            Text('Analisis Framing', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: context.textColor)),
+            const Text('Pemrosesan Bahasa alami real-time', style: TextStyle(color: AppColors.grey, fontSize: 13)),
             const SizedBox(height: 16),
-            // AI Engine card
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.teal,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: AppColors.teal, borderRadius: BorderRadius.circular(12)),
               child: Row(
                 children: [
                   Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: Colors.teal[200],
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    width: 48, height: 48,
+                    decoration: BoxDecoration(color: Colors.teal[200], borderRadius: BorderRadius.circular(8)),
                   ),
                   const SizedBox(width: 12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'OceanLens AI Engine',
-                        style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold, fontSize: 15),
-                      ),
-                      Text(
-                        'Menganalisis 100 artikel - 2 mnt lalu',
-                        style: TextStyle(color: AppColors.white.withOpacity(0.8), fontSize: 12),
-                      ),
+                      const Text('OceanLens AI Engine',
+                          style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                      Text('Menganalisis 100 artikel - 2 mnt lalu',
+                          style: TextStyle(color: AppColors.white.withValues(alpha: 0.8), fontSize: 12)),
                     ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            // Overall sentiment card
-            _sentimentOverallCard(),
+            _sentimentOverallCard(context),
             const SizedBox(height: 16),
-            // Per source card
-            _sentimentPerSourceCard(),
+            _sentimentPerSourceCard(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _sentimentOverallCard() {
+  Widget _sentimentOverallCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: BoxDecoration(color: context.cardColor, borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Sentimen Keseluruhan Media', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-          Text('Berdasarkan 100 artikel minggu ini', style: TextStyle(color: AppColors.grey, fontSize: 12)),
+          Text('Sentimen Keseluruhan Media',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: context.textColor)),
+          const Text('Berdasarkan 100 artikel minggu ini', style: TextStyle(color: AppColors.grey, fontSize: 12)),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -109,23 +93,19 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     return Column(
       children: [
         Container(
-          width: 70,
-          height: 70,
+          width: 70, height: 70,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           child: Center(
-            child: Text(
-              value,
-              style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.bold, fontSize: 18),
-            ),
+            child: Text(value, style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.bold, fontSize: 18)),
           ),
         ),
         const SizedBox(height: 6),
-        Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.grey)),
+        Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.grey)),
       ],
     );
   }
 
-  Widget _sentimentPerSourceCard() {
+  Widget _sentimentPerSourceCard(BuildContext context) {
     final data = [
       {'name': 'Kompas', 'pos': 0.5, 'neu': 0.25, 'neg': 0.15},
       {'name': 'Tempo', 'pos': 0.42, 'neu': 0.31, 'neg': 0.27},
@@ -134,17 +114,14 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: BoxDecoration(color: context.cardColor, borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Sentimen Keseluruhan Media', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-          Text('Berdasarkan 100 artikel minggu ini', style: TextStyle(color: AppColors.grey, fontSize: 12)),
+          Text('Sentimen Per Sumber Media',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: context.textColor)),
+          const Text('Berdasarkan 100 artikel minggu ini', style: TextStyle(color: AppColors.grey, fontSize: 12)),
           const SizedBox(height: 12),
-          // Source tabs
           Row(
             children: List.generate(_sources.length, (i) {
               final selected = i == _selectedSource;
@@ -154,17 +131,13 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                   margin: const EdgeInsets.only(right: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: selected ? AppColors.teal : AppColors.background,
+                    color: selected ? AppColors.teal : context.cardVariant,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(
-                    _sources[i],
-                    style: TextStyle(
-                      color: selected ? AppColors.white : AppColors.black,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  child: Text(_sources[i],
+                      style: TextStyle(
+                          color: selected ? AppColors.white : context.textColor,
+                          fontSize: 12, fontWeight: FontWeight.w500)),
                 ),
               );
             }),
@@ -175,21 +148,21 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(d['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                Text(d['name'] as String,
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: context.textColor)),
                 const SizedBox(height: 4),
                 SentimentBar(
-                  positive: d['pos'] as double,
-                  neutral: d['neu'] as double,
-                  negative: d['neg'] as double,
-                  height: 10,
-                ),
+                    positive: d['pos'] as double,
+                    neutral: d['neu'] as double,
+                    negative: d['neg'] as double,
+                    height: 10),
                 const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('${((d['pos'] as double) * 100).round()}%', style: TextStyle(fontSize: 11, color: AppColors.grey)),
-                    Text('${((d['neu'] as double) * 100).round()}%', style: TextStyle(fontSize: 11, color: AppColors.grey)),
-                    Text('${((d['neg'] as double) * 100).round()}%', style: TextStyle(fontSize: 11, color: AppColors.grey)),
+                    Text('${((d['pos'] as double) * 100).round()}%', style: const TextStyle(fontSize: 11, color: AppColors.grey)),
+                    Text('${((d['neu'] as double) * 100).round()}%', style: const TextStyle(fontSize: 11, color: AppColors.grey)),
+                    Text('${((d['neg'] as double) * 100).round()}%', style: const TextStyle(fontSize: 11, color: AppColors.grey)),
                   ],
                 ),
               ],

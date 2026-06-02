@@ -19,47 +19,45 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bgColor,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: context.appBarColor,
         elevation: 0,
         title: const OceanLensLogo(),
-        actions: [
-          IconButton(icon: const Icon(Icons.menu), onPressed: () {}),
-        ],
+        actions: [IconButton(icon: const Icon(Icons.menu), onPressed: () {})],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            color: AppColors.white,
+            color: context.appBarColor,
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Umpan Berita', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                Text('6 Artikel dari 12 Sumber Media', style: TextStyle(color: AppColors.grey, fontSize: 13)),
+                Text('Umpan Berita', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: context.textColor)),
+                Text('6 Artikel dari 12 Sumber Media', style: const TextStyle(color: AppColors.grey, fontSize: 13)),
                 const SizedBox(height: 12),
-                // Search bar
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.background,
+                    color: context.bgColor,
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: AppColors.lightGrey),
+                    border: Border.all(color: context.borderColor),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.search, color: AppColors.grey, size: 18),
+                      const Icon(Icons.search, color: AppColors.grey, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
-                          decoration: InputDecoration(
+                          style: TextStyle(color: context.textColor),
+                          decoration: const InputDecoration(
                             hintText: 'Cari berita, topik atau Sumber Disini ....',
                             hintStyle: TextStyle(color: AppColors.grey, fontSize: 12),
                             border: InputBorder.none,
                             isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                            contentPadding: EdgeInsets.symmetric(vertical: 10),
                           ),
                         ),
                       ),
@@ -69,7 +67,6 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
               ],
             ),
           ),
-          // Category tabs
           Container(
             color: AppColors.darkGrey,
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
@@ -91,25 +88,21 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: selected ? AppColors.white : Colors.grey),
                             ),
-                            child: Text(
-                              _categories[i],
-                              style: TextStyle(
-                                color: selected ? AppColors.black : AppColors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                            child: Text(_categories[i],
+                                style: TextStyle(
+                                    color: selected ? AppColors.black : AppColors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500)),
                           ),
                         );
                       }),
                     ),
                   ),
                 ),
-                Icon(Icons.arrow_forward_ios, color: AppColors.white, size: 14),
+                const Icon(Icons.arrow_forward_ios, color: AppColors.white, size: 14),
               ],
             ),
           ),
-          // Sentiment filter
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
@@ -121,23 +114,19 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(
-                      color: selected ? AppColors.black : AppColors.white,
+                      color: selected ? context.textColor : context.cardColor,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.lightGrey),
+                      border: Border.all(color: context.borderColor),
                     ),
-                    child: Text(
-                      _sentiments[i],
-                      style: TextStyle(
-                        color: selected ? AppColors.white : AppColors.black,
-                        fontSize: 12,
-                      ),
-                    ),
+                    child: Text(_sentiments[i],
+                        style: TextStyle(
+                            color: selected ? context.bgColor : context.textColor,
+                            fontSize: 12)),
                   ),
                 );
               }),
             ),
           ),
-          // News grid
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -148,7 +137,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                 childAspectRatio: 0.72,
               ),
               itemCount: 6,
-              itemBuilder: (context, index) => _newsCard(index),
+              itemBuilder: (context, index) => _newsCard(context, index),
             ),
           ),
         ],
@@ -156,14 +145,11 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
     );
   }
 
-  Widget _newsCard(int index) {
+  Widget _newsCard(BuildContext context, int index) {
     final sentimentColors = [AppColors.positive, AppColors.positive, AppColors.neutral];
     final color = sentimentColors[index % 3];
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: context.cardColor, borderRadius: BorderRadius.circular(12)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -171,28 +157,26 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
             children: [
               const CheckeredImage(height: 90, borderRadius: 12),
               Positioned(
-                top: 6,
-                left: 6,
+                top: 6, left: 6,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppColors.white.withOpacity(0.9),
+                    color: context.cardColor.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.lightGrey),
+                    border: Border.all(color: context.borderColor),
                   ),
-                  child: const Text('Ekonomi', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600)),
+                  child: Text('Ekonomi', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: context.textColor)),
                 ),
               ),
               Positioned(
-                top: 6,
-                right: 6,
+                top: 6, right: 6,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppColors.white.withOpacity(0.9),
+                    color: context.cardColor.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text('12K', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600)),
+                  child: Text('12K', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: context.textColor)),
                 ),
               ),
             ],
@@ -206,37 +190,30 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                   children: [
                     CircleAvatar(radius: 7, backgroundColor: AppColors.primary),
                     const SizedBox(width: 4),
-                    const Text('Kompas', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500)),
+                    Text('Kompas', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: context.textColor)),
                   ],
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Harga Beras Premium Naik 12% Jelang Bulan Ramadan',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text('Harga Beras Premium Naik 12% Jelang Bulan Ramadan',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: context.textColor),
+                    maxLines: 3, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 3),
-                Text(
-                  'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-                  style: TextStyle(fontSize: 9, color: AppColors.grey),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                const Text('Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+                    style: TextStyle(fontSize: 9, color: AppColors.grey),
+                    maxLines: 2, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 6),
                 Container(height: 4, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
                 const SizedBox(height: 6),
                 Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
+                  spacing: 4, runSpacing: 4,
                   children: ['#HargaBeras', '#BerasPremium', '#Pangan'].map((tag) => Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: AppColors.background,
+                      color: context.cardVariant,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.lightGrey),
+                      border: Border.all(color: context.borderColor),
                     ),
-                    child: Text(tag, style: const TextStyle(fontSize: 8)),
+                    child: Text(tag, style: TextStyle(fontSize: 8, color: context.textColor)),
                   )).toList(),
                 ),
               ],
