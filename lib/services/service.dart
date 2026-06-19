@@ -1,9 +1,37 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import '../models/news.dart';
 
 class ApiService {
-  static const baseUrl = 'http://192.168.1.11:3000'; // base API
+  static const baseUrl = 'https://backend-app-olens-production.up.railway.app'; // base API
+
+  static Future<String> uploadProfilePhoto(
+      Uint8List bytes,
+      String idToken,
+      ) async {
+    final uri = Uri.parse('$baseUrl/upload-profile');
+
+    final request = http.MultipartRequest('POST', uri)
+      ..headers['Authorization'] = 'Bearer $idToken'
+      ..files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: 'profile.jpg'),
+      );
+
+    final response = await http.Response.fromStream(await request.send());
+
+    if (response.statusCode != 200) {
+      throw Exception('Upload foto gagal (${response.statusCode})');
+    }
+
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final url = data['secure_url'] as String?;
+    if (url == null || url.isEmpty) {
+      throw Exception('Respon server tidak berisi secure_url');
+    }
+
+    return url;
+  }
 
   static Future<List<News>> searchNews(String query) async {
     final uri = Uri.parse('$baseUrl/search?q=$query');
@@ -76,6 +104,20 @@ class ApiService {
     final data = jsonDecode(response.body);
 
     return News.fromJson(data);
+  }
+
+  static Future<List<News>> getPopularNews({String media = 'detik'}) async {
+    final res = await http.get(
+      Uri.parse('$baseUrl/popular_news_page?media=$media'),
+    );
+
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body);
+      final List results = data['data'] ?? [];
+      return results.map((e) => News.fromJson(e)).toList();
+    } else {
+      throw Exception('Failed load popular news');
+    }
   }
 
   static Future<Map<String, dynamic>> getData_homepage() async {

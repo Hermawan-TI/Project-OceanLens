@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../services/theme_service.dart';
 
 // OceanLens Logo
 class OceanLensLogo extends StatelessWidget {
@@ -8,26 +9,31 @@ class OceanLensLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RichText(
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: 'Ocean',
-            style: TextStyle(
-              color: AppColors.black,
-              fontWeight: FontWeight.bold,
-              fontSize: fontSize,
+    // Listen to the theme so "Ocean" recolors (black ↔ white) instantly even
+    // when this widget is used as a `const` instance in an AppBar title.
+    return ValueListenableBuilder<bool>(
+      valueListenable: ThemeController.isDark,
+      builder: (context, _, __) => RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: 'Ocean',
+              style: TextStyle(
+                color: AppColors.black,
+                fontWeight: FontWeight.bold,
+                fontSize: fontSize,
+              ),
             ),
-          ),
-          TextSpan(
-            text: 'Lens',
-            style: TextStyle(
-              color: AppColors.primary,
-              fontWeight: FontWeight.bold,
-              fontSize: fontSize,
+            TextSpan(
+              text: 'Lens',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+                fontSize: fontSize,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -78,6 +84,46 @@ class CheckeredPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// Static placeholder shown while a network image is loading or fails
+class ImagePlaceholder extends StatelessWidget {
+  final double width;
+  final double height;
+  final double borderRadius;
+  final bool loading;
+
+  const ImagePlaceholder({
+    super.key,
+    this.width = double.infinity,
+    this.height = 120,
+    this.borderRadius = 8,
+    this.loading = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: Container(
+        width: width,
+        height: height,
+        color: Colors.grey[300],
+        child: loading
+            ? Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.grey[500],
+            ),
+          ),
+        )
+            : null,
+      ),
+    );
+  }
 }
 
 // Sentiment bar

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import '../widgets/common_widgets.dart';
 import '../services/service.dart';
 import '../models/news.dart';
 import 'article_detail_screen.dart';
@@ -13,20 +12,29 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
+  final TextEditingController _searchController = TextEditingController();
   List<dynamic> _news = [];
   bool _loading = false;
   String _query = '';
 
   Future<void> _search() async {
-    if (_query.isEmpty) return;
+    final query = _query.trim();
+    if (query.isEmpty) return;
+
     setState(() => _loading = true);
     try {
-      final data = await ApiService.searchNews(_query);
+      final data = await ApiService.searchNews(query);
       setState(() => _news = data);
     } catch (e) {
       print(e);
     }
     setState(() => _loading = false);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -49,6 +57,7 @@ class _SearchScreenState extends State<SearchScreen> {
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(
+              controller: _searchController,
               onChanged: (value) => _query = value,
               onSubmitted: (_) => _search(),
               decoration: InputDecoration(
@@ -59,9 +68,11 @@ class _SearchScreenState extends State<SearchScreen> {
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.clear),
                   onPressed: () {
+                    _searchController.clear();
                     setState(() {
                       _query = '';
                       _news = [];
+                      _loading = false;
                     });
                   },
                 ),
@@ -71,15 +82,23 @@ class _SearchScreenState extends State<SearchScreen> {
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
-                : GridView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 0.72,
-              ),
+                : _news.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Text(
+                        _query.trim().isEmpty
+                            ? 'Masukkan kata kunci untuk mencari berita, misalnya "makan bergizi gratis", Sistem akan otomatis mencari berita dari 4 media.'
+                            : 'Tidak ada berita ditemukan',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppColors.grey, fontSize: 13),
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
               itemCount: _news.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, index) => _newsCard(_news[index]),
             ),
           ),
@@ -89,48 +108,75 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _newsCard(News news) {
-    return GestureDetector(
-      onTap: () async {
-        // Navigate to article detail similar to news feed handling
-        News detailNews = news;
-        try {
-          if (news.source.toLowerCase().contains('tempo')) {
-            detailNews = await ApiService.scrapingTempo(news.url);
-          } else if (news.source.toLowerCase().contains('detik')) {
-            detailNews = await ApiService.scrapingDetik(news);
-          } else if (news.source.toLowerCase().contains('tribunnews')) {
-            detailNews = await ApiService.scrapingTribun(news.url);
-          } else if (news.source.toLowerCase().contains('kompas')) {
-            detailNews = await ApiService.scrapingKompas(news.url);
-          }
-        } catch (e) {
-          print(e);
-        }
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => ArticleDetailScreen(news: detailNews)),
-        );
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        padding: const EdgeInsets.all(8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(news.source, style: const TextStyle(fontSize: 10)),
-            const SizedBox(height: 4),
-            Text(
-              news.title,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Text(news.pubDate, style: const TextStyle(fontSize: 9)),
-          ],
+    return Material(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => ArticleDetailScreen(news: news)),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.lightGrey),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.article_outlined, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      news.source,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.grey,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      news.title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.35,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      news.pubDate,
+                      style: TextStyle(fontSize: 11, color: AppColors.grey),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.chevron_right,
+                color: AppColors.grey,
+                size: 20,
+              ),
+            ],
+          ),
         ),
       ),
     );

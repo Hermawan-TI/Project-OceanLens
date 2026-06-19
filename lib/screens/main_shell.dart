@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:project_oceanlens/screens/login_screen.dart';
 import 'package:project_oceanlens/services/auth_service.dart';
 import '../theme/app_theme.dart';
+import '../services/theme_service.dart';
 import 'home_screen.dart';
 import 'news_feed_screen.dart';
 import 'topic_screen.dart';
@@ -18,20 +19,28 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    NewsFeedScreen(),
-    TopicScreen(),
-    AnalysisScreen(),
-    ProfileScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    // Rebuild the shell (and its tab screens) whenever the theme changes so
+    // dark mode applies instantly. Children are intentionally non-const so
+    // their build() re-runs and re-reads AppColors; their State is preserved.
+    return ValueListenableBuilder<bool>(
+      valueListenable: ThemeController.isDark,
+      builder: (context, _, __) => _buildShell(),
+    );
+  }
+
+  Widget _buildShell() {
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
-        children: _screens,
+        children: [
+          HomeScreen(),
+          NewsFeedScreen(),
+          TopicScreen(),
+          AnalysisScreen(),
+          ProfileScreen(),
+        ],
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
@@ -44,7 +53,7 @@ class _MainShellState extends State<MainShell> {
 
                 MaterialPageRoute(
                   builder: (_) =>
-                      const LoginScreen(),
+                  const LoginScreen(),
                 ),
               );
 
